@@ -1,0 +1,11 @@
+{
+  "name": "kubo-reservation-system",
+  "private": true,
+  "description": "Root helper scripts. The apps are in backend/ and frontend/.",
+  "scripts": {
+    "dev:secure": "concurrently -n api,web -c blue,green \"npm --prefix backend run dev:secure\" \"npm --prefix frontend run dev:secure\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

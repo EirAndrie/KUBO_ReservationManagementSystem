@@ -117,6 +117,8 @@ infisical run --env=dev -- npm run dev   # or: npm run dev (VITE_API_BASE_URL in
 npm run typecheck && npm run lint && npm run build
 ```
 
+Shortcuts: `npm run dev:secure` in `backend/` or `frontend/` is the same as the `infisical run` line. From the repo root, run `npm install` once, then `npm run dev:secure` starts the backend and frontend together (both through Infisical).
+
 On Windows, run `infisical` from PowerShell or CMD; see the troubleshooting table in [`docs/infisical.md`](docs/infisical.md). The backend's `FR_ORIGIN` must match the frontend origin (`http://localhost:3000`) or the browser blocks API calls with a CORS error. `VITE_API_BASE_URL` must be `http://localhost:<PORT><API_BASE_PATH>`.
 
 On startup the server connects to PostgreSQL, applies pending migrations, and then listens on `PORT`. In development, `GET /` returns `API running successfully...`.
