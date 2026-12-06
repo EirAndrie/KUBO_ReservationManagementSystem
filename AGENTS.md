@@ -48,6 +48,7 @@ Read these before doing anything else. They are not optional.
 cd backend
 npm ci              # CI uses this; npm install also works
 npm run dev         # nodemon -> ts-node src/server.ts
+npm run dev:secure  # same, with shared secrets from Infisical
 npm run typecheck   # tsc --noEmit; required by CI
 npm run build       # tsc -> dist/, postbuild copies src/migrations to dist/migrations
 npm run db:seed     # additive, idempotent demo data

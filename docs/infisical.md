@@ -67,6 +67,11 @@ cd frontend
 infisical run --env=dev -- npm run dev
 ```
 
+Shortcuts: `npm run dev:secure` in `backend/` or `frontend/` runs the same
+`infisical run` command. To start both apps with one command, run `npm install`
+once in the repo root, then `npm run dev:secure` there (it uses `concurrently` and
+each app reads its own `.infisical.yaml`).
+
 Typecheck and build do not need secrets and run as usual (`npm run typecheck`,
 `npm run build`).
 
