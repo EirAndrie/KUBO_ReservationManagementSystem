@@ -3,7 +3,7 @@
 Ordered by database dependencies so each entity can be built on top of the
 previous one.
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-12-11
 
 | Order | Entity | Status | Notes |
 |---:|---|---|---|
@@ -44,7 +44,8 @@ previous one.
 | RBAC | Complete | Global `authenticate` middleware plus per-route `authorizeRoles(...)`. The employee and role are re-read from the database on every request, so status and role changes apply immediately. Role names are canonical lowercase values (`administrator`, `staff`) matched exactly. |
 | Audit writes | Complete | All BR-067 events are audited: tracked mutations plus successful login and logout. |
 | API errors | Complete | A final Express error handler returns the `{ success: false, message }` JSON envelope for body-validation failures and malformed or oversized JSON bodies instead of an HTML page. Unexpected (non-`AppError`) failures return `500` with the fixed message `Internal server error`; the original error is only logged. |
-| CI | Complete | Separate backend and frontend workflows. Backend runs typecheck and build; frontend runs typecheck, lint, and build. |
+| CI | Complete | Separate backend and frontend workflows. Backend runs typecheck and build; frontend runs typecheck, lint, and build. A third workflow runs the end-to-end tests. |
+| End-to-end tests | In progress | Playwright (Chromium) in `e2e/` covers sign-in and sign-out, role access (BR-005), and registering a guest, booking a kubo and confirming it. Check-in/out, payments, charges, and Administrator write flows are not covered. |
 | Deployment | Deployed | Backend on Render, frontend on Vercel. See [Deployment](#deployment). |
 | Seed data | Complete | `npm run db:seed` inserts demo administrator/staff accounts, kubo types, kubos, and catalog items. The script is additive and idempotent. |
 | Health and keep-alive | Complete | Public `GET <API_BASE_PATH>/health` performs a `SELECT 1` with a 5-second limit and returns `200` (`database: "up"`) or `503` JSON (`database: "down"`). A GitHub Actions workflow pings it every 5 minutes. |
