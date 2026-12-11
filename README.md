@@ -238,7 +238,7 @@ There is no unit or integration test suite. Verification uses:
 
 ### End-to-end tests
 
-The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, booking a kubo for a new guest, check-in, payments, a refund and check-out, price list and custom charges with Administrator review, and the Administrator's employee, kubo type, kubo, price list, overpayment approval and charge correction actions.
+The tests drive the real frontend and API in a browser: sign-in and sign-out, what each role can open, booking a kubo for a new guest, check-in, payments, a refund and check-out, price list and custom charges with Administrator review, and the Administrator's employee, kubo type, kubo, price list, overpayment approval and charge correction actions.
 
 One-time setup, from the repository root:
 
@@ -252,6 +252,15 @@ npm --prefix e2e run browsers
 A spec that needs a kubo, guest or booking of its own makes it through the API (`e2e/specs/data.ts`) instead of relying on another spec.
 
 Run them with `npm run test:e2e`. From `e2e/`, `npm run test:ui` opens the interactive runner and `npm run report` opens the last HTML report.
+
+`npm run test:e2e` and CI run desktop Chromium only. To run the phone-sized and Firefox tests, from `e2e/`:
+
+```powershell
+npm run browsers:cross
+npm run test:cross
+```
+
+A WebKit project also exists (`npx playwright test --project=webkit`). It is not part of `test:cross`: on Windows, clicks sometimes have no effect there, and the check-out test failed in most repeated runs. The cause is not known, and it has not been tried on Linux or in Safari.
 
 PostgreSQL must be running on this machine. The connection settings come from `backend/.env`, so `DB_HOST` must be `localhost` and the user needs permission to create databases. **Every run drops and recreates `kubo_beach_resort_system_e2e_test`.** The reset refuses any database whose name does not end in `_e2e_test`. The tests start their own servers on ports 3100 and 8181, so your dev servers can stay running.
 
