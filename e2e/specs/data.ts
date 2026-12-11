@@ -26,7 +26,7 @@ async function body(response: APIResponse) {
 }
 
 /** Random letters: guest names reject digits, and names, emails and IDs must not collide. */
-function letters(length = 8) {
+export function letters(length = 8) {
   const alphabet = "abcdefghijklmnopqrstuvwxyz";
   return Array.from({ length }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
 }
@@ -47,17 +47,25 @@ export function money(value: number | string) {
   }).format(Number(value));
 }
 
+/** The API's answer to a sign-in attempt, without touching any browser session. */
+export async function signInStatus(username: string, password: string) {
+  const anonymous = await request.newContext({ baseURL: `${API_URL}/` });
+  const response = await anonymous.post("auth/login", { data: { username, password } });
+  await anonymous.dispose();
+  return response.status();
+}
+
 /** A new price list item, so no other spec can rename, reprice or deactivate it. */
 export async function createCatalogItem(unitPrice: number) {
   const admin = await apiAs("admin");
   const name = `E2E Item ${letters()}`;
-  await body(
+  const { additionalChargeCatalog } = await body(
     await admin.post("additional-charge-catalog", {
       data: { chargeType: "RoomService", name, unitPrice },
     }),
   );
   await admin.dispose();
-  return { name };
+  return { name, catalogId: additionalChargeCatalog.catalog_id as string };
 }
 
 /** A new kubo with its own type, so no other spec can book or occupy it. */
@@ -73,7 +81,11 @@ async function createKubo(admin: APIRequestContext, pricePerNight: number) {
       data: { kuboTypeId: kuboTypes.kubo_type_id, kuboNumber: `E2E-${tag}` },
     }),
   );
-  return { kuboId: kubos.kubo_id as string, kuboNumber: kubos.kubo_number as string };
+  return {
+    kuboId: kubos.kubo_id as string,
+    kuboNumber: kubos.kubo_number as string,
+    typeName: kuboTypes.type_name as string,
+  };
 }
 
 async function createGuest(staff: APIRequestContext) {
