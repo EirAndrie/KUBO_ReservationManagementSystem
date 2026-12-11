@@ -145,9 +145,11 @@ export const getEmployeeByUsername = async (
  * One function for both. Update: change role, first name, last name, or
  * username (fields left out stay the same). Archive (soft delete): set status
  * to Inactive; the row and its history are kept, and Active restores it.
- * The function checks names are 1 to 100 characters, the employee and role
- * exist, the username is not taken, and blocks deactivating or demoting the
- * last active Administrator. It writes an "Update" audit log.
+ * The function checks names and username are 1 to 100 characters, the
+ * employee and role exist, and blocks deactivating or demoting the last
+ * active Administrator. A duplicate username is rejected (the service checks
+ * first; the unique constraint is the backstop). It writes an "Update" audit
+ * log.
  */
 export const updateEmployee = async (
       employeeId: string,

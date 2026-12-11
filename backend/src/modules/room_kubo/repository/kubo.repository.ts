@@ -132,6 +132,8 @@ export const updateKubo = async (
  *
  * Archiving a kubo = setting its status to OutOfService. The row is kept, so
  * reservation history stays intact; set it back to Available to restore it.
+ * OutOfService is allowed from Available, Reserved, Occupied, or Cleaning,
+ * not from Maintenance or UnderInspection.
  * The function only allows valid status transitions, locks the row, and
  * writes an "Update" audit log with the old and new status.
  */

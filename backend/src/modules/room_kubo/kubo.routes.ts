@@ -36,7 +36,8 @@ router.get(
 );
 router.get("/:kuboId", requireUuidParam("kuboId"), getKuboByIdController);
 // FINALS: KUBO ARCHIVE route. PATCH /kubos/:kuboId/status, Administrator only.
-// Body { status: "OutOfService" } archives the kubo (soft delete). Calls
+// Body { status: "OutOfService" } archives the kubo (soft delete), but not
+// from Maintenance or UnderInspection (set it Available first). Calls
 // changeKuboStatus in kubo.repository.ts -> fn_change_kubo_status.
 router.patch(
       "/:kuboId/status",
