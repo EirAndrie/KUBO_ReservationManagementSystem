@@ -35,6 +35,10 @@ router.get(
       getKubosByTypeController,
 );
 router.get("/:kuboId", requireUuidParam("kuboId"), getKuboByIdController);
+// FINALS: KUBO ARCHIVE route. PATCH /kubos/:kuboId/status, Administrator only.
+// Body { status: "OutOfService" } archives the kubo (soft delete), but not
+// from Maintenance or UnderInspection (set it Available first). Calls
+// changeKuboStatus in kubo.repository.ts -> fn_change_kubo_status.
 router.patch(
       "/:kuboId/status",
       authorizeRoles("administrator"),
@@ -50,6 +54,9 @@ router.patch(
       requireUuidParam("kuboId"),
       markKuboReadyController,
 );
+// FINALS: KUBO UPDATE route. PATCH /kubos/:kuboId, Administrator only.
+// Checks the UUID and the body, then calls updateKubo in kubo.repository.ts
+// -> fn_update_kubo.
 router.patch(
       "/:kuboId",
       authorizeRoles("administrator"),
@@ -57,6 +64,9 @@ router.patch(
       validateBody(UpdateKuboSchema),
       updateKuboController,
 );
+// FINALS: KUBO DELETE GUARD route. DELETE /kubos/:kuboId, Administrator only.
+// Calls deleteKubo -> fn_delete_unused_kubo, which only removes a kubo that
+// was never reserved. A used kubo must be archived instead.
 router.delete(
       "/:kuboId",
       authorizeRoles("administrator"),

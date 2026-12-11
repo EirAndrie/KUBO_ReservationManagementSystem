@@ -85,6 +85,15 @@ export const getKuboById = async (
       }
 };
 
+/**
+ * FINALS: KUBO UPDATE -> kubo_management.fn_update_kubo
+ *
+ * Changes a kubo's number and/or type. Fields left out stay the same.
+ * The function checks: at least one field given, number is 1 to 20
+ * characters, the kubo and the new type exist, and the number is not taken.
+ * It locks the row, saves the change, and writes an "Update" audit log
+ * (old and new values) in the same transaction.
+ */
 export const updateKubo = async (
       kuboId: string,
       data: UpdateKuboDTO,
@@ -118,6 +127,16 @@ export const updateKubo = async (
       }
 };
 
+/**
+ * FINALS: KUBO ARCHIVE (soft delete) -> kubo_management.fn_change_kubo_status
+ *
+ * Archiving a kubo = setting its status to OutOfService. The row is kept, so
+ * reservation history stays intact; set it back to Available to restore it.
+ * OutOfService is allowed from Available, Reserved, Occupied, or Cleaning,
+ * not from Maintenance or UnderInspection.
+ * The function only allows valid status transitions, locks the row, and
+ * writes an "Update" audit log with the old and new status.
+ */
 export const changeKuboStatus = async (
       kuboId: string,
       status: string,
@@ -181,6 +200,13 @@ export const markKuboReady = async (
       }
 };
 
+/**
+ * FINALS: KUBO DELETE GUARD -> kubo_management.fn_delete_unused_kubo
+ *
+ * Only deletes a kubo that was never reserved (for example, a typo entry).
+ * If it has any reservation history, the database refuses and says to set
+ * it to OutOfService instead, so used data is never removed.
+ */
 export const deleteKubo = async (
       kuboId: string,
       actorEmployeeId: string,
