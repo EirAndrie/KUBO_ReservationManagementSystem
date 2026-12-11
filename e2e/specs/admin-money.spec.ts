@@ -64,6 +64,7 @@ test("Staff can overpay only with an Administrator's approval", async ({ browser
 
     const form = await openPayment("4100");
     await chooseOption(staff, form.getByLabel(/Overpayment approval/), `Up to ₱100.00 · ${reason}`);
+    await expect(staff.getByTitle(/· Mistake /)).toHaveCount(0); // The revoked one is not offered.
     await form.getByRole("button", { name: "Record payment" }).click();
 
     await expect(form).toBeHidden();

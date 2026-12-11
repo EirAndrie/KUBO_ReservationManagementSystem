@@ -60,7 +60,7 @@ test("Administrator manages an employee account", async ({ page, browser }) => {
     await openAction(fullName, "Suspend access");
     await page.getByRole("dialog").getByRole("button", { name: /Suspend access/ }).click();
     await expect(tableRow(page, `@${username}`)).toContainText("Suspended");
-    expect(await signInStatus(username, "Second@12")).not.toBe(200);
+    expect(await signInStatus(username, "Second@12")).toBe(403);
 
     await openAction(fullName, "Restore access");
     await page.getByRole("dialog").getByRole("button", { name: /Restore access/ }).click();
@@ -213,6 +213,11 @@ test("Administrator manages a price list item that Staff can then use", async ({
     await drawer.getByLabel("Default unit price").fill("15000");
     await drawer.getByRole("button", { name: "Save changes" }).click();
     await page.getByRole("button", { name: "Review price" }).click();
+    await expect(drawer).toBeVisible();
+    const admin = await apiAs("admin");
+    const { additionalChargeCatalog: items } = await (await admin.get("additional-charge-catalog?limit=100")).json();
+    expect(Number(items.find((i: { name: string }) => i.name === name).unit_price)).toBe(600);
+    await admin.dispose();
 
     await drawer.getByLabel("Default unit price").fill("650");
     await drawer.getByRole("button", { name: "Save changes" }).click();

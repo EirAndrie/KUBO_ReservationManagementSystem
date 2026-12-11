@@ -26,6 +26,8 @@ export const tableRow = (page: Page, text: string) => page.getByRole("row").filt
 export async function chooseOption(page: Page, combobox: Locator, title: string | RegExp) {
   await combobox.click();
   const option = page.getByTitle(title);
+  // Wait for the list to load, or the key presses are spent on an empty one.
+  await expect(page.getByRole("option").first()).toBeAttached();
   for (let step = 0; step < 100 && !(await option.isVisible()); step++) {
     await combobox.press("ArrowDown");
   }
