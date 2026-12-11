@@ -81,6 +81,8 @@ test("a custom charge is billed only once an Administrator approves it", async (
     await expect(admin.getByText("Charge request rejected.")).toBeVisible();
     await expect(tableRow(admin, rejected)).toBeHidden();
     await expectBalance(4700);
+    // The ledger loads after the balance, so wait for it before looking for a missing row.
+    await expect(tableRow(staff, item.name)).toBeVisible();
     await expect(tableRow(staff, rejected)).toBeHidden();
   });
 
@@ -106,7 +108,15 @@ test("a custom charge is billed only once an Administrator approves it", async (
     await expect(form).toBeHidden();
     await expectBalance(5450);
     await expect(tableRow(staff, adjusted)).toContainText("₱450.00");
-    await expect(pending.filter({ hasText: stay.referenceCode })).toHaveCount(0);
+    // Asked of the API: the page shows no pending list while it is still loading.
+    const response = await stay.staff.get(`additional-charge-requests?reservationId=${stay.reservationId}`);
+    const { additionalChargeRequests: requests } = await response.json();
+    expect(requests.map((r: { status: string }) => r.status).sort()).toEqual([
+      "Approved",
+      "Approved",
+      "Rejected",
+      "Withdrawn",
+    ]);
   });
 
   await staff.close();

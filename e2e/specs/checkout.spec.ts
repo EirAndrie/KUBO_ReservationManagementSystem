@@ -9,7 +9,6 @@ test.use({ storageState: SESSIONS.staff });
 
 const CHECK_OUT_LOCKED = "Check-out unlocks when the balance reaches ₱0.";
 
-/** The figure under "Balance due" on the reservation page. */
 test("Staff checks a guest in, takes payments, refunds and checks out", async ({ page }) => {
   test.slow(); // One long front-desk flow across two pages.
   const stay = await createArrival();
