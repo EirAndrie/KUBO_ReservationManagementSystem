@@ -139,6 +139,16 @@ export const getEmployeeByUsername = async (
 }
 
 // Checked
+/**
+ * FINALS: EMPLOYEE UPDATE + ARCHIVE -> kubo_employee_management.update_employee_role_status
+ *
+ * One function for both. Update: change role, first name, last name, or
+ * username (fields left out stay the same). Archive (soft delete): set status
+ * to Inactive; the row and its history are kept, and Active restores it.
+ * The function checks names are 1 to 100 characters, the employee and role
+ * exist, the username is not taken, and blocks deactivating or demoting the
+ * last active Administrator. It writes an "Update" audit log.
+ */
 export const updateEmployee = async (
       employeeId: string,
       data: UpdateEmployeeDTO,
@@ -179,6 +189,14 @@ export const updateEmployee = async (
 };
 
 // Checked
+/**
+ * FINALS: EMPLOYEE DELETE GUARD -> kubo_employee_management.delete_unused_employee
+ *
+ * Only deletes an employee with no history. If they have reservations,
+ * payments, additional charges, or audit logs, the database refuses
+ * ("retain the record"), so the admin archives them as Inactive instead.
+ * The last active Administrator can never be deleted.
+ */
 export const deleteEmployee = async (
       employeeId: string,
       actorEmployeeId: string,
