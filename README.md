@@ -238,7 +238,7 @@ There is no unit or integration test suite. Verification uses:
 
 ### End-to-end tests
 
-The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, booking a kubo for a new guest, check-in, payments, a refund and check-out, and price list and custom charges with Administrator review.
+The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, booking a kubo for a new guest, check-in, payments, a refund and check-out, price list and custom charges with Administrator review, and the Administrator's employee, kubo type, kubo, price list, overpayment approval and charge correction actions.
 
 One-time setup, from the repository root:
 
