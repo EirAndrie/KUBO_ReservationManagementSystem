@@ -1,19 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { SESSIONS } from "../settings";
 import { createArrival, money } from "./data";
+import { balanceDue, tableRow } from "./helpers";
 
 // BR-051 to BR-054 (payments and refunds), BR-064 (zero balance at check-out).
 
 test.use({ storageState: SESSIONS.staff });
 
 const CHECK_OUT_LOCKED = "Check-out unlocks when the balance reaches ₱0.";
-
-/** The figure under "Balance due" on the reservation page. */
-// Scoped to the side column: the payment dialog has a "Balance due" of its own.
-const balanceDue = (page: Page) =>
-  page.getByRole("complementary").getByText("Balance due", { exact: true }).locator("+ *");
-
-const ledgerRow = (page: Page, text: string) => page.getByRole("row").filter({ hasText: text });
 
 test("Staff checks a guest in, takes payments, refunds and checks out", async ({ page }) => {
   test.slow(); // One long front-desk flow across two pages.
@@ -67,7 +61,7 @@ test("Staff checks a guest in, takes payments, refunds and checks out", async ({
     await form.getByRole("button", { name: "Record payment" }).click();
 
     await expect(page.getByText("Payment recorded as pending.")).toBeVisible();
-    await expect(ledgerRow(page, "Payment · Cash")).toContainText("Pending");
+    await expect(tableRow(page, "Payment · Cash")).toContainText("Pending");
     expect((await expectAmountDue()).due).toBe(before.due);
   });
 
@@ -76,7 +70,7 @@ test("Staff checks a guest in, takes payments, refunds and checks out", async ({
 
     await page.goto("/payments");
     await page.getByRole("textbox", { name: "Search payments" }).fill(stay.referenceCode);
-    const row = ledgerRow(page, stay.referenceCode);
+    const row = tableRow(page, stay.referenceCode);
     await row.getByRole("button", { name: "Payment actions" }).click();
     await page.getByRole("menuitem", { name: "Mark completed" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Mark completed" }).click();
@@ -106,7 +100,7 @@ test("Staff checks a guest in, takes payments, refunds and checks out", async ({
     await form.getByRole("button", { name: "Issue refund" }).click();
 
     await expect(page.getByText("Refund issued.")).toBeVisible();
-    await expect(ledgerRow(page, "Refund · Cash")).toContainText("₱200.00");
+    await expect(tableRow(page, "Refund · Cash")).toContainText("₱200.00");
     // The balance was zero, so what is due now is exactly the refund.
     await expect(balanceDue(page)).toHaveText("₱200.00");
     await expectAmountDue();
