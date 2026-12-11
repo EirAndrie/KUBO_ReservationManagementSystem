@@ -1,0 +1,21 @@
+{
+  "name": "e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests for the KUBO reservation system.",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "browsers": "playwright install chromium",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^17.4.2",
+    "pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  }
+}

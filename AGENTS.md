@@ -64,10 +64,12 @@ npm run build       # tsc -b && vite build
 ```
 
 - CI: `.github/workflows/backend-ci.yml` runs `npm ci`, `typecheck`, `build`;
-  `frontend-ci.yml` runs `npm ci`, `typecheck`, `lint`, `build`. `keep-alive.yml`
+  `frontend-ci.yml` runs `npm ci`, `typecheck`, `lint`, `build`; `e2e.yml` runs the
+  Playwright tests against a PostgreSQL service container. `keep-alive.yml`
   pings `/health` every 5 minutes.
-- There is no unit or integration test framework. Do not claim one exists. API
-  verification uses the Postman collection (see [Testing](#testing)).
+- There is no unit or integration test framework. Do not claim one exists. Browser
+  end-to-end tests use Playwright (`e2e/`) and API verification uses the Postman
+  collection (see [Testing](#testing)).
 - Secrets for the team are in Infisical (`docs/infisical.md`); `DB_*` values stay in
   local `backend/.env`.
 
@@ -269,6 +271,11 @@ Context for a new agent; `docs/business_rules.md` stays authoritative.
 
 ## Testing
 
+- End-to-end: `npm run test:e2e` from the repo root (setup in README "End-to-end
+  tests"). Each run drops and recreates `kubo_beach_resort_system_e2e_test` on the
+  local PostgreSQL and uses ports 3100/8181. Specs live in `e2e/specs/` (a folder
+  named `tests` is gitignored). Select elements by role or label, as the existing
+  specs do.
 - Collection: `postman/collections/KUBO_ManagementSystem` (Postman CLI). Credentials
   are passed with `--env-var` and never committed.
 - Read-only requests may run against the normal development database.

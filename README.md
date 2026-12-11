@@ -230,10 +230,28 @@ Response envelopes differ by module (for example `payments`, `guests`, or `data`
 
 ## Testing
 
-There is no automated unit or integration test suite. Verification uses:
+There is no unit or integration test suite. Verification uses:
 
 1. `npm run typecheck` and `npm run build`, which CI also runs on pushes and pull requests to `main`.
-2. The Postman collection in `postman/collections/KUBO_ManagementSystem`.
+2. Playwright end-to-end tests in `e2e/`, which CI also runs.
+3. The Postman collection in `postman/collections/KUBO_ManagementSystem`.
+
+### End-to-end tests
+
+The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, and booking a kubo for a new guest.
+
+One-time setup, from the repository root:
+
+```powershell
+npm ci --prefix backend
+npm ci --prefix frontend
+npm ci --prefix e2e
+npm --prefix e2e run browsers
+```
+
+Run them with `npm run test:e2e`. From `e2e/`, `npm run test:ui` opens the interactive runner and `npm run report` opens the last HTML report.
+
+PostgreSQL must be running on this machine. The connection settings come from `backend/.env`, so `DB_HOST` must be `localhost` and the user needs permission to create databases. **Every run drops and recreates `kubo_beach_resort_system_e2e_test`.** The reset refuses any database whose name does not end in `_e2e_test`. The tests start their own servers on ports 3100 and 8181, so your dev servers can stay running.
 
 ### Postman collection
 
@@ -290,10 +308,11 @@ For a folder-by-folder explanation with comments, see [`docs/PROJECT_STRUCTURE.m
 │           ├── payment/
 │           ├── audit-logs/
 │           └── report/
-├── .github/workflows/        # backend-ci, frontend-ci, keep-alive
+├── .github/workflows/        # backend-ci, frontend-ci, e2e, keep-alive
 ├── docs/                     # Business rules, architecture, API, ERD, flowcharts, Infisical guide
 ├── frontend/                 # Vite + React app (src/features/*, src/components, src/lib) and UI docs
 │   └── .infisical.yaml       # Infisical project link
+├── e2e/                      # Playwright end-to-end tests
 └── postman/                  # Postman collection, environment template, globals
 ```
 

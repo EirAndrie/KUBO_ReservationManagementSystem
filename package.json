@@ -3,6 +3,7 @@
   "private": true,
   "description": "Root helper scripts. The apps are in backend/ and frontend/.",
   "scripts": {
+    "test:e2e": "npm --prefix e2e test",
     "dev:secure": "concurrently -n api,web -c blue,green \"npm --prefix backend run dev:secure\" \"npm --prefix frontend run dev:secure\""
   },
   "devDependencies": {

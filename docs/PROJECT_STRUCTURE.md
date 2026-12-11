@@ -32,6 +32,7 @@ KUBO_ReservationManagementSystem/
 ├── backend/                   # Express REST API (see "Backend" below)
 ├── docs/                      # Business rules, ERD, flowcharts, API and database notes
 ├── frontend/                  # React web app (see "Frontend" below)
+├── e2e/                       # Playwright browser tests of the whole app
 └── postman/                   # Postman collection for testing every API endpoint
 ```
 

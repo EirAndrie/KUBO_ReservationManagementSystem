@@ -23,6 +23,7 @@ Copy it, fill it in, and pass it with `gh pr create --body-file <file>`.
 
 - [ ] Backend: `npm run typecheck` and `npm run build`
 - [ ] Frontend: `npm run typecheck`, `npm run lint`, and `npm run build`
+- [ ] End-to-end: `npm run test:e2e`
 - [ ] Write flows tested against a separate test database, not the shared one
 - [ ] Postman collection or manual API checks:
 - [ ] Checked in the browser:
