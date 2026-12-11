@@ -69,7 +69,7 @@ export async function createCatalogItem(unitPrice: number) {
 }
 
 /** A new kubo with its own type, so no other spec can book or occupy it. */
-async function createKubo(admin: APIRequestContext, pricePerNight: number) {
+export async function createKubo(admin: APIRequestContext, pricePerNight: number) {
   const tag = letters();
   const { kuboTypes } = await body(
     await admin.post("kubo-types", {

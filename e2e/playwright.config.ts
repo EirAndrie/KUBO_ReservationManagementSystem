@@ -20,11 +20,21 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  // `npm test`, and so CI, runs only "chromium". `npm run test:cross` adds "phone"
+  // and "firefox"; "webkit" runs only when asked for (see README).
   projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
-    },
+    ...(
+      [
+        ["chromium", "Desktop Chrome"],
+        ["firefox", "Desktop Firefox"],
+        ["webkit", "Desktop Safari"],
+      ] as const
+    ).map(([name, device]) => ({
+      name,
+      testIgnore: /phone\.spec\.ts/,
+      use: { ...devices[device], viewport: { width: 1440, height: 900 } },
+    })),
+    { name: "phone", testMatch: /phone\.spec\.ts/, use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {
