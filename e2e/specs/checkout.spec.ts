@@ -85,6 +85,8 @@ test("Staff checks a guest in, takes payments, refunds and checks out", async ({
 
     await page.goto(`/reservations/${stay.reservationId}`);
     expect((await expectAmountDue()).due).toBeLessThan(before.due);
+    // The whole payment counted, not just part of it.
+    expect(Number((await stay.reservation()).net_paid)).toBe(500);
 
     // The API refuses too, not only the disabled button.
     const refused = await stay.staff.patch(
