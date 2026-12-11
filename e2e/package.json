@@ -3,11 +3,13 @@
   "private": true,
   "description": "Playwright end-to-end tests for the KUBO reservation system.",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --project=chromium",
+    "test:cross": "playwright test --project=phone --project=firefox",
     "test:ui": "playwright test --ui",
-    "test:headed": "playwright test --headed",
+    "test:headed": "playwright test --project=chromium --headed",
     "report": "playwright show-report",
     "browsers": "playwright install chromium",
+    "browsers:cross": "playwright install firefox webkit",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
