@@ -27,12 +27,14 @@ test("Staff registers a guest, books a kubo and confirms it", async ({ page }) =
   });
 
   await test.step("book the first available kubo", async () => {
+    // Leave the guest list, so the email below can only match the search result.
+    await page.goto("/staff");
     await page.getByRole("button", { name: "New reservation" }).click();
     const wizard = page.getByRole("dialog", { name: /New reservation/ });
     const next = wizard.getByRole("button", { name: "Next" });
 
     await wizard.getByRole("combobox").fill(email);
-    await page.locator(".ant-select-item-option").filter({ hasText: email }).click();
+    await page.getByText(email).click();
     await next.click();
 
     // The default dates (tomorrow, two nights) and source (walk-in) are kept.

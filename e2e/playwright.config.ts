@@ -3,6 +3,7 @@ import { API_URL, BACKEND_DIR, FRONTEND_DIR, WEB_URL, backendEnv } from "./setti
 
 export default defineConfig({
   testDir: "./specs",
+  globalSetup: "./global-setup.ts",
   // The specs share one database, so they run one at a time.
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -20,11 +21,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "setup", testMatch: /.*\.setup\.ts/ },
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
-      dependencies: ["setup"],
     },
   ],
   webServer: [
@@ -34,6 +33,8 @@ export default defineConfig({
       command: "node ../e2e/scripts/create-test-db.mjs && node -r ts-node/register src/server.ts",
       cwd: BACKEND_DIR,
       env: backendEnv,
+      // The backend logs startup and migration errors to stdout.
+      stdout: "pipe",
       url: `${API_URL}/health`,
       timeout: 180_000,
       reuseExistingServer: false,

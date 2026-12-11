@@ -32,7 +32,7 @@ export const ACCOUNTS = {
   staff: { username: "staff", password: "Staff@123" },
 } as const;
 
-/** Saved sessions written by `specs/auth.setup.ts`. */
+/** Saved sessions written by `global-setup.ts`. */
 export const SESSIONS = {
   admin: path.resolve(__dirname, ".auth/admin.json"),
   staff: path.resolve(__dirname, ".auth/staff.json"),
