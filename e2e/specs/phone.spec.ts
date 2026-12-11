@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SESSIONS } from "../settings";
-import { createArrival, money } from "./data";
+import { apiAs, createArrival, createKubo, money } from "./data";
 import { balanceDue } from "./helpers";
 
 // Runs only in the "phone" project: below 900px the sidebar is off-canvas, and
@@ -15,6 +15,26 @@ async function sidewaysScroll(page: Page) {
     const root = document.documentElement;
     return Math.max(area.scrollWidth - area.clientWidth, root.scrollWidth - root.clientWidth);
   });
+}
+
+/** Gives the payments, charge request and housekeeping lists something to lay out too. */
+async function createListData() {
+  const stay = await createArrival();
+  const admin = await apiAs("admin");
+  const url = `reservations/${stay.reservationId}`;
+  const unbooked = await createKubo(admin, 2000); // A booked kubo cannot go to Cleaning.
+  const responses = [
+    await stay.staff.post(`${url}/payments`, {
+      data: { paymentAmount: 500, paymentType: "Deposit", paymentMethod: "Cash" },
+    }),
+    await stay.staff.post(`${url}/charge-requests`, {
+      data: { description: `E2E sunset cruise ${stay.referenceCode}`, quantity: 1, proposedUnitAmount: 800 },
+    }),
+    await admin.patch(`kubos/${unbooked.kuboId}/status`, { data: { status: "Cleaning" } }),
+  ];
+  for (const response of responses) expect(response.ok(), await response.text()).toBe(true);
+  await admin.dispose();
+  return stay;
 }
 
 const PAGES = {
@@ -38,11 +58,12 @@ for (const role of ["staff", "admin"] as const) {
 
     test("no page scrolls sideways", async ({ page }) => {
       test.slow();
-      // So the lists have at least one row to lay out.
-      const stay = await createArrival();
+      const stay = await createListData();
       for (const path of [...PAGES[role], `/reservations/${stay.reservationId}`]) {
         await page.goto(path);
         expect.soft(await sidewaysScroll(page), path).toBeLessThanOrEqual(0);
+        // A redirect would measure the wrong page.
+        expect.soft(new URL(page.url()).pathname, path).toBe(path);
       }
       await stay.staff.dispose();
     });
@@ -54,10 +75,12 @@ test.describe("front desk", () => {
 
   test("the sidebar opens from the menu button and closes after navigating", async ({ page }) => {
     await page.goto("/staff");
+    const menu = page.getByRole("button", { name: "Open navigation menu" });
     const guests = page.getByRole("link", { name: "Guests" });
+    await expect(menu).toBeVisible(); // The shell has rendered.
     await expect(guests).not.toBeInViewport();
 
-    await page.getByRole("button", { name: "Open navigation menu" }).click();
+    await menu.click();
     await guests.click();
 
     await expect(page).toHaveURL(/\/guests$/);
@@ -74,7 +97,9 @@ test.describe("front desk", () => {
 
     await page.getByRole("button", { name: "Check in" }).click();
     const drawer = page.getByRole("dialog", { name: new RegExp(stay.fullName) });
-    for (const box of await drawer.getByRole("checkbox").all()) await box.check();
+    await drawer.getByRole("checkbox", { name: /ID checked/ }).check();
+    await drawer.getByRole("checkbox", { name: /Stay dates and kubo confirmed/ }).check();
+    await drawer.getByRole("checkbox", { name: "Key handed over" }).check();
     await drawer.getByRole("button", { name: "Confirm check-in" }).click();
     await expect(page.getByText("Guest checked in. The kubo is now occupied.")).toBeVisible();
 
