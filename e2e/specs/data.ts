@@ -47,6 +47,19 @@ export function money(value: number | string) {
   }).format(Number(value));
 }
 
+/** A new price list item, so no other spec can rename, reprice or deactivate it. */
+export async function createCatalogItem(unitPrice: number) {
+  const admin = await apiAs("admin");
+  const name = `E2E Item ${letters()}`;
+  await body(
+    await admin.post("additional-charge-catalog", {
+      data: { chargeType: "RoomService", name, unitPrice },
+    }),
+  );
+  await admin.dispose();
+  return { name };
+}
+
 /** A new kubo with its own type, so no other spec can book or occupy it. */
 async function createKubo(admin: APIRequestContext, pricePerNight: number) {
   const tag = letters();
