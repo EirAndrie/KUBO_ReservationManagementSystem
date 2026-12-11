@@ -238,7 +238,7 @@ There is no unit or integration test suite. Verification uses:
 
 ### End-to-end tests
 
-The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, and booking a kubo for a new guest.
+The tests drive the real frontend and API in Chromium: sign-in and sign-out, what each role can open, booking a kubo for a new guest, and check-in, payments, a refund and check-out.
 
 One-time setup, from the repository root:
 
@@ -248,6 +248,8 @@ npm ci --prefix frontend
 npm ci --prefix e2e
 npm --prefix e2e run browsers
 ```
+
+A spec that needs a kubo, guest or booking of its own makes it through the API (`e2e/specs/data.ts`) instead of relying on another spec.
 
 Run them with `npm run test:e2e`. From `e2e/`, `npm run test:ui` opens the interactive runner and `npm run report` opens the last HTML report.
 
