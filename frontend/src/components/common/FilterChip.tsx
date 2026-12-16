@@ -16,46 +16,40 @@ export interface FilterChipProps<V extends string> {
  */
 export function FilterChip<V extends string>({ name, value, options, onChange }: FilterChipProps<V>) {
   const current = options.find((o) => o.value === value);
+  const menu = {
+    selectable: true,
+    selectedKeys: value ? [value] : [],
+    items: options.map((o) => ({ key: o.value, label: o.label })),
+    onClick: ({ key }: { key: string }) => onChange(key as V),
+  };
+
+  if (!current) {
+    return (
+      <Dropdown trigger={['click']} menu={menu}>
+        <button type="button" className={styles.chip}>
+          <PlusOutlined style={{ fontSize: 10 }} /> {name}
+        </button>
+      </Dropdown>
+    );
+  }
+
+  // Two sibling buttons in one chip: a button inside a button is invalid HTML
+  // and keyboard users could not reach the inner one reliably.
   return (
-    <Dropdown
-      trigger={['click']}
-      menu={{
-        selectable: true,
-        selectedKeys: value ? [value] : [],
-        items: options.map((o) => ({ key: o.value, label: o.label })),
-        onClick: ({ key }) => onChange(key as V),
-      }}
-    >
-      <button type="button" className={`${styles.chip} ${current ? styles.chipActive : ''}`}>
-        {current ? (
-          <>
-            {name}: {current.label}
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={`Clear ${name} filter`}
-              className={styles.chipClear}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange(undefined);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onChange(undefined);
-                }
-              }}
-            >
-              <CloseOutlined />
-            </span>
-          </>
-        ) : (
-          <>
-            <PlusOutlined style={{ fontSize: 10 }} /> {name}
-          </>
-        )}
+    <span className={`${styles.chip} ${styles.chipActive}`}>
+      <Dropdown trigger={['click']} menu={menu}>
+        <button type="button" className={styles.chipTrigger}>
+          {name}: {current.label}
+        </button>
+      </Dropdown>
+      <button
+        type="button"
+        aria-label={`Clear ${name} filter`}
+        className={styles.chipClear}
+        onClick={() => onChange(undefined)}
+      >
+        <CloseOutlined />
       </button>
-    </Dropdown>
+    </span>
   );
 }
