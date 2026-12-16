@@ -42,7 +42,7 @@ export const LoginPage: React.FC = () => {
   const trackCaps = (e: React.KeyboardEvent) => setCapsLock(e.getModifierState?.('CapsLock') ?? false);
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.formSide}>
         <div className={styles.topRow}>
           <div className={styles.brand}>
@@ -118,6 +118,6 @@ export const LoginPage: React.FC = () => {
           <p className={styles.tagline}>Every arrival, every kubo, every peso — in one calm front desk.</p>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
