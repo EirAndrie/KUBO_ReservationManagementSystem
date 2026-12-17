@@ -28,7 +28,8 @@
 
 .board {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* minmax(0, ...) keeps six columns inside the card even when a kubo number is long. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -41,6 +42,11 @@
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   font-family: inherit;
+  /* A long kubo number is cut short here; the full number is in the tile's title and label. */
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .tile:hover {
@@ -99,6 +105,7 @@
 
 @media (max-width: 1200px) {
   .grid {
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) lets the queue card shrink to the screen instead of growing to fit its widest row. */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
